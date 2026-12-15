@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>PlacementPilot AI</title>
+<meta name="claude:search" content="PlacementPilot AI is a career preparation dashboard for students. Analyze a resume, match it to a job description, track skill gaps, practice interview questions and run mock interviews. Navy blue SaaS look with a sidebar, like a placement or interview prep app. Demo mode uses local rule-based scoring.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f7fc;--card:#fff;--tx:#0f1f3d;--mut:#5b6b88;--bd:#dbe4f3;--pri:#1e3a8a;--btn:#1e3a8a;--soft:#e8efff;--ok:#0f7b4a;--bad:#b42318;--side:#0b1b3f;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0a1226;--card:#111c38;--tx:#e8eefc;--mut:#9fb0d0;--bd:#223158;--pri:#8aa8ff;--btn:#3b64d8;--soft:#182750;--ok:#4ade9a;--bad:#ff8a80;--side:#060d20;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0a1226;--card:#111c38;--tx:#e8eefc;--mut:#9fb0d0;--bd:#223158;--pri:#8aa8ff;--btn:#3b64d8;--soft:#182750;--ok:#4ade9a;--bad:#ff8a80;--side:#060d20;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--side);z-index:30}
+.app{display:flex;min-height:100vh}
+aside{width:232px;background:var(--side);color:#fff;padding:18px 12px;position:sticky;top:0;height:100vh;flex:none;overflow:auto}
+aside h1{font-size:17px;margin:0 8px 2px}aside small{display:block;margin:0 8px 16px;color:#9fb0d0;font-size:12px}
+aside button{display:flex;gap:10px;width:100%;text-align:left;background:none;border:0;color:#cfd9f0;padding:10px;border-radius:8px;font:inherit;cursor:pointer;transition:background .15s}
+aside button:hover{background:#ffffff14}aside button.on{background:#2f55c8;color:#fff}
+main{flex:1;min-width:0;padding:24px;max-width:1100px}
+.top{display:none}
+h2{margin:0 0 4px;font-size:24px}.sub{color:var(--mut);margin:0 0 18px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:14px}
+.grid .card{margin:0}.card h3{margin:0 0 10px;font-size:15px}
+.big{font-size:30px;font-weight:700;color:var(--pri)}.mut{color:var(--mut);font-size:13px}
+.bar{height:8px;background:var(--soft);border-radius:9px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--btn);transition:width .4s}
+.btn{background:var(--btn);color:#fff;border:0;border-radius:8px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer;transition:opacity .15s}.btn:hover{opacity:.88}
+.btn.alt{background:var(--soft);color:var(--pri)}.btn.red{background:var(--bad);color:#fff}
+input,select,textarea{width:100%;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:9px;font:inherit}
+textarea{min-height:150px;resize:vertical}label{display:block;font-weight:600;font-size:13px;margin:10px 0 4px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--pri);outline-offset:1px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}.row>*{flex:0 0 auto}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;margin:2px;background:var(--soft);color:var(--pri)}
+.tag.g{color:var(--ok)}.tag.r{color:var(--bad)}
+.demo{background:var(--soft);border:1px dashed var(--pri);border-radius:8px;padding:8px 12px;font-size:13px;margin-bottom:14px}
+.msg{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--btn);color:#fff;padding:10px 16px;border-radius:8px;z-index:40;max-width:80%}.msg.bad{background:var(--bad)}
+.empty{color:var(--mut);text-align:center;padding:18px;border:1px dashed var(--bd);border-radius:10px}
+ul{margin:6px 0;padding-left:20px}.chk{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--bd)}.chk input{width:auto}
+.tblw{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{padding:7px;border-bottom:1px solid var(--bd);text-align:left;font-size:14px}
+@media(max-width:780px){.top{display:flex;align-items:center;gap:10px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--side);color:#fff;padding:10px 14px;z-index:20}
+.top button{background:none;border:0;color:#fff;font-size:22px}aside{position:fixed;z-index:25;left:-250px;transition:left .2s;top:env(safe-area-inset-top,0px)}aside.open{left:0}.app{display:block}main{padding:16px}}
+.card{box-shadow:0 1px 2px #0f1f3d14}
+.drop{border:2px dashed var(--bd);border-radius:12px;padding:26px;text-align:center;background:var(--soft)}.drop p{margin:4px 0}
+.file{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px;border:1px solid var(--bd);border-radius:8px}
+.sbs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}.sbs div{padding:10px;border-radius:8px;border:1px solid var(--bd)}.sbs .n{background:var(--soft)}
+.ring{width:96px;height:96px;border-radius:50%;background:conic-gradient(var(--btn) calc(var(--p)*1%),var(--soft) 0);display:grid;place-items:center;flex:none}.ring b{background:var(--card);width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font-size:22px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:600px){.sbs{grid-template-columns:1fr}}
+@media print{aside,.top,.noprint,#toast,body::before{display:none!important}.app{display:block}main{max-width:none;padding:0}.card{break-inside:avoid;box-shadow:none}}
+</style><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script></head><body>
+<div class="top"><button onclick="document.querySelector('aside').classList.toggle('open')" aria-label="Menu">☰</button><b>PlacementPilot AI</b></div>
+<div class="app"><aside><h1>PlacementPilot AI</h1><small>Prepare Smarter. Interview Better. Get Hired.</small><nav id="nav"></nav></aside><main id="main"></main></div>
+<div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const def=()=>({p:{name:'',email:'',edu:'',college:'',year:'',role:'Frontend Developer',skills:'',interests:''},resume:'',ra:null,rh:[],jd:'',jm:null,role:'Frontend Developer',done:{},ses:[],act:[],days:{},ans:''});
+let S=(()=>{try{const x=JSON.parse(localStorage.getItem('pp')||'null');if(x)return Object.assign(def(),x)}catch(e){}return def()})();
+const save=()=>{try{localStorage.setItem('pp',JSON.stringify(S))}catch(e){}};
+const day=()=>new Date().toISOString().slice(0,10);
+function log(m){S.act.unshift({t:Date.now(),m});S.act=S.act.slice(0,15);S.days[day()]=(S.days[day()]||0)+1;save()}
+function toast(t,bad){const e=$('#toast');e.innerHTML=`<div class="msg ${bad?'bad':''}" role="status">${esc(t)}</div>`;setTimeout(()=>e.innerHTML='',3200)}
+const ROLES={'Python Developer':['python','oop','git','sql','flask','django','rest api','testing','docker','data structures'],
+'Data Analyst':['sql','excel','python','pandas','statistics','tableau','power bi','data visualization','data cleaning','communication'],
+'AI Engineer':['python','machine learning','deep learning','pytorch','tensorflow','nlp','statistics','mlops','prompt engineering','git'],
+'Frontend Developer':['html','css','javascript','react','typescript','git','responsive design','accessibility','testing','tailwind'],
+'Full Stack Developer':['html','css','javascript','react','node.js','sql','rest api','git','docker','mongodb'],
+'Prompt Engineer':['prompt engineering','llms','python','nlp','evaluation','few-shot prompting','rag','api','writing','safety']};
+const DICT=[...new Set([...Object.values(ROLES).flat(),'java','c++','aws','linux','agile','figma','vue','angular','express','postgresql','mysql','teamwork','leadership','problem solving'])];
+const has=(t,k)=>new RegExp('(?<![a-z])'+k.replace(/[.+*?^${}()|[\]\\]/g,'\\$&')+'(?![a-z])','i').test(t);
+const QB=[
+['Python','Beginner','What is the difference between a list and a tuple in Python?',['mutable','immutable','ordered','hashable','tuple','list']],
+['Python','Intermediate','Explain how decorators work in Python.',['function','wrapper','@','higher-order','argument']],
+['Python','Advanced','How does the GIL affect multithreading in Python?',['gil','thread','cpu-bound','multiprocessing','lock','interpreter']],
+['SQL','Beginner','What is the difference between WHERE and HAVING?',['where','having','group by','aggregate','filter','rows']],
+['SQL','Intermediate','Explain INNER JOIN versus LEFT JOIN.',['inner','left','null','matching','rows','table']],
+['SQL','Advanced','What is an index, and when can it hurt performance?',['index','b-tree','write','insert','lookup','scan']],
+['HTML','Beginner','What is semantic HTML and why does it matter?',['semantic','accessibility','seo','header','article','screen reader']],
+['HTML','Intermediate','How do you make a form accessible?',['label','for','aria','keyboard','fieldset','required']],
+['HTML','Advanced','Explain how the browser renders a page.',['dom','cssom','render tree','layout','paint','parsing']],
+['CSS','Beginner','Explain the CSS box model.',['content','padding','border','margin','box-sizing']],
+['CSS','Intermediate','When would you use Flexbox versus Grid?',['flexbox','grid','one-dimensional','two-dimensional','rows','columns']],
+['CSS','Advanced','How do specificity and the cascade work?',['specificity','id','class','important','order','inheritance']],
+['JavaScript','Beginner','What is the difference between var, let and const?',['scope','hoisting','reassign','block','function']],
+['JavaScript','Intermediate','Explain closures with an example.',['closure','scope','function','variable','outer','lexical']],
+['JavaScript','Advanced','Explain the JavaScript event loop.',['call stack','queue','microtask','promise','async','callback']],
+['AI','Beginner','What is supervised versus unsupervised learning?',['labeled','supervised','unsupervised','clustering','classification']],
+['AI','Intermediate','What is overfitting and how can you prevent it?',['overfitting','training','validation','regularization','dropout','data']],
+['AI','Advanced','Explain how RAG works and why it is used.',['retrieval','embeddings','vector','context','hallucination','llm']],
+['HR','Beginner','Tell me about yourself.',['education','skills','project','interested','goal','role']],
+['HR','Intermediate','Describe a challenge you faced in a team project.',['situation','task','action','result','team','learned']],
+['HR','Advanced','Why should we hire you over other candidates?',['skills','value','example','learn','contribute','company']]].map(a=>({t:a[0],l:a[1],q:a[2],kw:a[3]}));
+const RT={'Python Developer':['Python','SQL','HR'],'Data Analyst':['SQL','Python','HR'],'AI Engineer':['AI','Python','HR'],'Frontend Developer':['HTML','CSS','JavaScript','HR'],'Full Stack Developer':['JavaScript','SQL','HTML','HR'],'Prompt Engineer':['AI','Python','HR']};
+const TOPICS=[...new Set(QB.map(q=>q.t))],LVLS=['Beginner','Intermediate','Advanced'];
+const VERBS='built developed designed implemented created led improved reduced increased optimized deployed automated analyzed managed delivered launched engineered integrated'.split(' ');
+const WEAK=/\b(responsible for|worked on|helped|assisted|involved in|did)\b/i;
+
+function analyze(t){
+ const lines=t.split('\n').map(x=>x.trim()).filter(Boolean);
+ let b=lines.filter(l=>/^[-•*·]/.test(l)).map(l=>l.replace(/^[-•*·]\s*/,''));
+ if(!b.length)b=lines.filter(l=>l.split(' ').length>=6);
+ const email=/[\w.+-]+@[\w-]+\.[\w.]+/.test(t),phone=/(\+?\d[\d\s-]{8,}\d)/.test(t);
+ const sec={Education:/education|b\.?tech|mca|bsc|degree|university|college/i,Skills:/skills|technologies/i,Experience:/experience|internship|work history/i,Projects:/projects?\b/i,Summary:/summary|objective|profile/i};
+ const f={};for(const k in sec)f[k]=sec[k].test(t);
+ const strong=b.filter(x=>VERBS.includes(x.split(' ')[0].toLowerCase())),weakB=b.filter(x=>WEAK.test(x)||!VERBS.includes(x.split(' ')[0].toLowerCase()));
+ const q=b.filter(x=>/\d/.test(x)).length,w=t.split(/\s+/).length,n=Math.max(b.length,1);
+ const sc=(email?8:0)+(phone?7:0)+(f.Education?15:0)+(f.Skills?15:0)+(f.Experience||f.Projects?20:0)+Math.round(strong.length/n*15)+Math.min(10,Math.round(q/n*20))+(w>=250&&w<=900?10:w>=120?5:0);
+ const st=[],wk=[],tips=[];
+ if(email&&phone)st.push('Email and phone found.');else{wk.push('Contact details incomplete (email/phone).');}
+ if(f.Skills)st.push('Skills section present.');else wk.push('No Skills section found.');
+ if(f.Projects||f.Experience)st.push('Projects or experience present.');else wk.push('No Projects or Experience section.');
+ if(!f.Summary)tips.push('Optional: add a 2-line summary stating your target role.');
+ if(strong.length/n>=.5)st.push('Most bullets start with action verbs.');else tips.push('Start bullets with action verbs (Built, Developed, Improved).');
+ if(q/n<.3)tips.push('Add measurable results only where they are true (users, %, time saved).');
+ if(w<120)wk.push('Resume looks very short.');if(w>900)wk.push('Resume looks long; aim for one page.');
+ tips.push('ATS tip: use plain headings, one column, no tables or images for text.');
+ return{score:Math.min(100,sc),f,email,phone,st,wk,tips,weakB:weakB.slice(0,5),w};
+}
+function match(r,jd){const req=DICT.filter(k=>has(jd,k)),ok=req.filter(k=>has(r,k));return{req,ok,miss:req.filter(k=>!ok.includes(k)),pct:req.length?Math.round(ok.length/req.length*100):0}}
+function evalA(q,a){
+ const w=a.trim().split(/\s+/).length,l=a.toLowerCase(),hit=q.kw.filter(k=>l.includes(k)),miss=q.kw.filter(k=>!hit.includes(k));
+ const rel=Math.round(hit.length/q.kw.length*100);
+ const cla=Math.min(100,(w<15?30:w<40?60:w<=180?90:70)+(/[.!?].+[.!?]/.test(a)?10:0));
+ const com=Math.min(100,Math.round(w/80*60+(/for example|e\.g\.|such as|for instance/i.test(a)?25:0)+rel*.15));
+ const tips=[];if(miss.length)tips.push('Consider covering: '+miss.join(', ')+'.');
+ if(w<40)tips.push('Expand: aim for 40-150 words.');
+ tips.push(q.t==='HR'?'Structure: Situation, Task, Action, Result (STAR).':'Structure: definition, how it works, example, trade-off.');
+ return{score:Math.round(rel*.5+cla*.25+com*.25),rel,cla,com,miss,tips};
+}
+const bar=p=>`<div class="bar"><i style="width:${p}%"></i></div>`;
+const card=(t,b)=>`<section class="card"><h3>${t}</h3>${b}</section>`;
+const tags=(a,c)=>a.length?a.map(x=>`<span class="tag ${c}">${esc(x)}</span>`).join(''):'<span class="mut">None</span>';
+const lis=a=>a.length?'<ul>'+a.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>':'<span class="mut">None</span>';
+const DEMO='<div class="demo"><b>Demo mode:</b> scoring uses deterministic local rules, not a live AI model. Everything stays in this browser.</div>';
+const head=(t,s)=>`<h2>${t}</h2><p class="sub">${s}</p>`;
+const fld=(l,id,v,t)=>`<label for="${id}">${l}</label><input id="${id}" type="${t||'text'}" value="${esc(v)}">`;
+const skPct=r=>{const l=ROLES[r],d=S.done[r]||{};return Math.round(l.filter(k=>d[k]).length/l.length*100)};
+const avg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):null;
+let V='dash',M=null,C={t:'Python',l:'Beginner',fb:null},delAsk=false;
+const NAV=[['dash','Dashboard','▦'],['res','Resume Analyzer','☰'],['job','Job Matcher','⇄'],['gap','Skill Gap Analyzer','◭'],['coach','Interview Coach','?'],['mock','Mock Interview','▶'],['prog','My Progress','↗'],['prof','My Profile','☺'],['set','Settings','⚙']];
+const go=v=>{V=v;delAsk=false;document.querySelector('aside').classList.remove('open');render();scrollTo(0,0)};
+
+const views={
+dash(){
+ const rs=S.ra?S.ra.score:null,sp=skPct(S.role),iv=avg(S.ses.map(s=>s.score)),vals=[rs,S.done[S.role]?sp:null,iv].filter(x=>x!==null),rd=avg(vals);
+ const nx=[];if(!S.ra)nx.push(['Analyze your resume','res']);if(!S.jm)nx.push(['Compare your resume with a job description','job']);if(sp<100)nx.push(['Work on skills for '+S.role,'gap']);if(S.ses.length<3)nx.push(['Practice an interview question','coach']);
+ return head('Welcome, '+esc(S.p.name||'there'),'Your readiness is computed from your own activity on this device.')+`<div class="grid">
+ ${card('Career readiness',`<div class="big">${rd===null?'—':rd+'%'}</div>${bar(rd||0)}<span class="mut">${vals.length?'Average of '+vals.length+' measured area(s)':'No data yet'}</span>`)}
+ ${card('Resume score',`<div class="big">${rs===null?'—':rs+'/100'}</div><span class="mut">${rs===null?'Not analyzed yet':'Latest analysis'}</span>`)}
+ ${card('Job matches run',`<div class="big">${S.jm?1:0}</div><span class="mut">${S.jm?'Last match: '+S.jm.pct+'%':'None yet'}</span>`)}
+ ${card('Interview practice',`<div class="big">${S.ses.length}</div><span class="mut">${iv===null?'No sessions yet':'Average score '+iv}</span>`)}</div>
+ ${card('Recommended next actions',nx.length?nx.map(n=>`<div class="chk"><button class="btn alt" onclick="go('${n[1]}')">Go</button>${n[0]}</div>`).join(''):'<span class="mut">You are on track. Keep practicing.</span>')}
+ ${card('Recent activity',S.act.length?'<ul>'+S.act.slice(0,6).map(a=>`<li>${esc(a.m)} <span class="mut">${new Date(a.t).toLocaleDateString()}</span></li>`).join('')+'</ul>':'<div class="empty">No activity yet. Start with the Resume Analyzer.</div>')}
+ <div class="grid">${card('Profile summary',`<b>${esc(S.p.name||'Add your name')}</b><br><span class="mut">${esc(S.p.college||'College not set')} · ${esc(S.p.role)}</span><div class="row"><button class="btn alt" onclick="go('prof')">Edit profile</button></div>`)}${card('Skills progress',`<b>${S.role}</b>${bar(sp)}<span class="mut">${sp}% checked off</span>`)}</div>${card('Quick access','<div class="row" style="margin:0">'+NAV.slice(1,6).map(n=>`<button class="btn alt" onclick="go('${n[0]}')">${n[1]}</button>`).join('')+'</div>')}`},
+res(){const o=S.ro,r=R.res,sl=(id,l,k,a)=>`<div><label for="${id}">${l}</label><select id="${id}" onchange="S.ro.${k}=this.value;save()">${a.map(x=>`<option ${x===o[k]?'selected':''}>${x}</option>`).join('')}</select></div>`;
+ const up=R.f?`<div class="file"><span>📄 <b>${esc(R.f.name)}</b> · ${fsz(R.f.size)}</span><span><button class="btn alt" onclick="$('#pf').click()">Replace</button> <button class="btn alt" onclick="removePDF()">Remove</button></span></div>`:`<div class="drop" ondragover="event.preventDefault()" ondrop="event.preventDefault();pickPDF(event.dataTransfer.files[0])"><p><b>Drag and drop your PDF resume here</b></p><p class="mut">PDF only, up to 5 MB</p><button class="btn" onclick="$('#pf').click()">Browse files</button></div>`;
+ return head('Resume Analyzer','Upload a PDF, choose your goal, and get role-specific feedback.')+`<div class="demo noprint"><b>Privacy and demo mode:</b> your PDF is read inside this browser and is never uploaded. No AI service is configured, so analysis runs locally with rule-based checks and nothing leaves your device. A real AI model would need a secure backend. Only the extracted text is kept in local storage; Remove deletes it.</div>`+
+ card('1. Upload resume',`<input type="file" id="pf" accept=".pdf,application/pdf" hidden onchange="pickPDF(this.files[0]);this.value=''">${up}${R.busy?`<p>${esc(R.busy)}</p>${bar(R.pct)}`:''}${R.err?`<p role="alert" style="color:var(--bad)">${esc(R.err)}</p>`:''}<details><summary class="mut">Or paste resume text instead</summary><textarea aria-label="Resume text" oninput="S.resume=this.value;save()">${esc(S.resume)}</textarea></details>`)+
+ card('2. Your goal',`<div class="grid" style="margin:0">${sl('o1','Target job role','role',Object.keys(ROLES))}${sl('o2','Experience level','exp',['Fresher','Entry Level','Experienced'])}${sl('o3','Analysis type','type',TYPES)}</div><label for="jd">Job description (optional)</label><textarea id="jd" oninput="S.jd=this.value;save()">${esc(S.jd)}</textarea><div class="row"><button class="btn" ${R.busy?'disabled':''} onclick="startAnalysis()">Analyze resume</button></div>`)+(r?report(r):'')},
+res_old(){
+ const a=S.ra;
+ return head('Resume Analyzer','Paste your resume text or upload a .txt file.')+DEMO+card('Your resume',`<textarea id="rt" aria-label="Resume text" oninput="S.resume=this.value;save()" placeholder="Paste resume text here">${esc(S.resume)}</textarea>
+ <div class="row"><input type="file" id="rf" accept=".txt,.md,.pdf,.docx" style="max-width:260px" onchange="upl(this)"><button class="btn" onclick="runRes()">Analyze resume</button></div>
+ <p class="mut">PDF/DOCX parsing is not available in this build. Copy the text from your file and paste it above.</p>`)+
+ (a?card('Overall score',`<div class="big">${a.score}/100</div>${bar(a.score)}`)+`<div class="grid">${card('Strengths',lis(a.st))}${card('Weaknesses',lis(a.wk))}</div>`+
+ card('Section checklist',Object.entries(a.f).map(([k,v])=>`<span class="tag ${v?'g':'r'}">${v?'✓':'✗'} ${k}</span>`).join(''))+
+ card('Bullets to strengthen',a.weakB.length?lis(a.weakB)+'<p class="mut">Rewrite as: action verb + what you did + tool + real result. Add numbers only if they are true.</p>':'<span class="mut">None found</span>')+
+ card('Recommended improvements',lis(a.tips)):'<div class="empty">No analysis yet.</div>')},
+job(){
+ const m=S.jm,r=S.resume;
+ return head('Job Description Matcher','Compare the resume saved in Resume Analyzer with a job description.')+
+ card('Job description',`<textarea id="jt" aria-label="Job description" oninput="S.jd=this.value;save()" placeholder="Paste the job description">${esc(S.jd)}</textarea><div class="row"><button class="btn" onclick="runJob()">Compare</button></div>`)+
+ (m?card('Keyword match',`<div class="big">${m.pct}%</div>${bar(m.pct)}<p class="mut">This is keyword overlap against ${m.req.length} known skills, not your chance of being hired.</p>`)+
+ `<div class="grid">${card('Required skills found in JD',tags(m.req))}${card('Matching',tags(m.ok,'g'))}${card('Missing from resume',tags(m.miss,'r'))}</div>`+
+ card('Why',`<p>${m.ok.length} of ${m.req.length} detected skills appear in your resume.${m.miss.length?' Add the missing ones only if you genuinely have them, otherwise learn them via Skill Gap Analyzer.':' Strong keyword coverage.'}</p>`):'<div class="empty">No comparison yet.</div>')},
+gap(){
+ const l=ROLES[S.role],d=S.done[S.role]||{},mine=S.p.skills.toLowerCase(),p=skPct(S.role);
+ const have=k=>d[k]||has(mine,k),miss=l.filter(k=>!have(k));
+ return head('Skill Gap Analyzer','Pick a role and tick skills you have completed.')+
+ card('Target role',`<select id="gr" aria-label="Role" onchange="S.role=this.value;save();render()">${Object.keys(ROLES).map(r=>`<option ${r===S.role?'selected':''}>${r}</option>`).join('')}</select><p>Progress: <b>${p}%</b> checked off</p>${bar(p)}`)+
+ card('Skills by priority',l.map((k,i)=>`<label class="chk" style="font-weight:400;margin:0"><input type="checkbox" ${have(k)?'checked':''} ${has(mine,k)&&!d[k]?'disabled':''} onchange="tick('${k}',this.checked)"> ${esc(k)} <span class="tag ${i<3?'r':i<7?'':'g'}">${i<3?'High':i<7?'Medium':'Low'}</span></label>`).join('')+'<p class="mut">Skills listed in your profile are counted automatically.</p>')+
+ card('Learning roadmap',miss.length?'<ol>'+miss.map(k=>`<li>Learn ${esc(k)} and build one small project that uses it.</li>`).join('')+'</ol>':'<span class="mut">No gaps left for this role.</span>')},
+coach(){
+ const q=QB.find(x=>x.t===C.t&&x.l===C.l),f=C.fb;
+ return head('Interview Coach','Choose a topic and difficulty, then answer in your own words.')+DEMO+card('Practice',`<div class="row" style="margin-top:0"><select id="ct" aria-label="Topic" onchange="C.t=this.value;C.fb=null;S.ans='';render()">${TOPICS.map(t=>`<option ${t===C.t?'selected':''}>${t}</option>`).join('')}</select><select id="cl" aria-label="Difficulty" onchange="C.l=this.value;C.fb=null;S.ans='';render()">${LVLS.map(t=>`<option ${t===C.l?'selected':''}>${t}</option>`).join('')}</select></div>
+ <p><b>${esc(q.q)}</b></p><textarea id="ca" aria-label="Your answer" oninput="S.ans=this.value">${esc(S.ans)}</textarea><div class="row"><button class="btn" onclick="coachSub()">Submit answer</button></div>`)+
+ (f?card('Feedback',`<div class="big">${f.score}/100</div><p class="mut">Relevance ${f.rel} · Clarity ${f.cla} · Completeness ${f.com}</p>${lis(f.tips)}`):'')},
+mock(){
+ if(!M)return head('Mock Interview','Typed answers only. Voice is not supported.')+DEMO+card('Start a session',`<label for="mr">Role</label><select id="mr">${Object.keys(ROLES).map(r=>`<option ${r===S.role?'selected':''}>${r}</option>`).join('')}</select><label for="ml">Difficulty</label><select id="ml">${LVLS.map(t=>`<option>${t}</option>`).join('')}</select><div class="row"><button class="btn" onclick="startMock()">Start interview</button></div>`);
+ if(M.done){const s=avg(M.res.map(r=>r.score)),w=[...M.res].sort((a,b)=>a.score-b.score)[0];
+  return head('Final report',esc(M.role)+' · '+M.lvl)+card('Performance',`<div class="big">${s}/100</div>${bar(s)}<p class="mut">Weakest topic: ${esc(w.t)} (${w.score})</p>`)+card('Per question','<div class="tblw"><table><tr><th>Topic</th><th>Question</th><th>Score</th></tr>'+M.res.map(r=>`<tr><td>${r.t}</td><td>${esc(r.q)}</td><td>${r.score}</td></tr>`).join('')+'</table></div>')+`<button class="btn" onclick="M=null;render()">New session</button>`}
+ const q=M.qs[M.i],f=M.fb;
+ return head('Question '+(M.i+1)+' of '+M.qs.length,esc(M.role))+bar((M.i+(f?1:0))/M.qs.length*100)+card(q.t,`<p><b>${esc(q.q)}</b></p>${f?`<p>${esc(S.ans)}</p>`:`<textarea id="ma" aria-label="Your answer"></textarea>`}<div class="row">${f?`<button class="btn" onclick="mockNext()">${M.i+1>=M.qs.length?'Finish':'Next question'}</button>`:'<button class="btn" onclick="mockSub()">Submit answer</button>'}</div>`)+(f?card('Feedback',`<div class="big">${f.score}/100</div>${lis(f.tips)}`):'')},
+prog(){
+ const ds=[...Array(7)].map((_,i)=>{const d=new Date(Date.now()-(6-i)*864e5).toISOString().slice(0,10);return[d.slice(5),S.days[d]||0]}),mx=Math.max(1,...ds.map(x=>x[1]));
+ return head('My Progress','Everything here is read from your saved activity.')+
+ card('Weekly activity','<div style="display:flex;gap:8px;align-items:end;height:90px">'+ds.map(d=>`<div style="flex:1;text-align:center"><div style="background:var(--btn);height:${d[1]/mx*70}px;border-radius:4px 4px 0 0"></div><span class="mut">${d[0]}</span></div>`).join('')+'</div>')+
+ card('Resume history',S.rh.length?lis(S.rh.map(r=>r.s+'/100 on '+new Date(r.t).toLocaleDateString())):'<div class="empty">No resume analyses yet.</div>')+
+ card('Interview sessions',S.ses.length?'<div class="tblw"><table><tr><th>Date</th><th>Type</th><th>Role/Topic</th><th>Score</th></tr>'+S.ses.slice().reverse().map(s=>`<tr><td>${new Date(s.t).toLocaleDateString()}</td><td>${s.type}</td><td>${esc(s.n)}</td><td>${s.score}</td></tr>`).join('')+'</table></div>':'<div class="empty">No sessions yet.</div>')+
+ card('Skill development',Object.keys(S.done).length?Object.keys(S.done).map(r=>`<p>${r}: ${skPct(r)}%</p>${bar(skPct(r))}`).join(''):'<div class="empty">No skills ticked yet.</div>')},
+prof(){const p=S.p;return head('My Profile','Stored only in this browser.')+card('Details',fld('Full name','pn',p.name)+fld('Email','pe',p.email,'email')+fld('Education','pd',p.edu)+fld('College','pc',p.college)+fld('Graduation year','py',p.year)+`<label for="pr">Target role</label><select id="pr">${Object.keys(ROLES).map(r=>`<option ${r===p.role?'selected':''}>${r}</option>`).join('')}</select>`+fld('Technical skills (comma separated)','ps',p.skills)+fld('Career interests','pi',p.interests)+'<div class="row"><button class="btn" onclick="saveProf()">Save profile</button></div>')},
+set(){return head('Settings','Privacy and data.')+card('Theme','<div class="row" style="margin:0"><button class="btn alt" onclick="theme(\'light\')">Light</button><button class="btn alt" onclick="theme(\'dark\')">Dark</button></div>')+
+ card('About your data','<p>All data is saved in this browser only (local storage). Resumes are never uploaded. Clearing browser data erases it. No passwords or API keys are stored. AI features here are local demo logic; a real AI model would need a secure backend.</p>')+
+ card('Delete all data',delAsk?'<p><b>This permanently erases your profile, resume text and progress.</b></p><div class="row" style="margin:0"><button class="btn red" onclick="wipe()">Yes, delete everything</button><button class="btn alt" onclick="delAsk=false;render()">Cancel</button></div>':'<button class="btn red" onclick="delAsk=true;render()">Delete data…</button>')}
+};
+function upl(i){const f=i.files[0];if(!f)return;if(!/\.(txt|md)$/i.test(f.name)){toast('PDF/DOCX cannot be read here. Paste the text instead.',1);i.value='';return}
+ const r=new FileReader();r.onload=()=>{S.resume=String(r.result);save();render();toast('File loaded')};r.onerror=()=>toast('Could not read file',1);r.readAsText(f)}
+S.ro=Object.assign({role:'Frontend Developer',exp:'Fresher',type:'General Resume Review',aud:'recruiter',len:'detailed'},S.ro);
+let R={f:null,pct:0,busy:'',err:'',res:null};
+const TYPES=['General Resume Review','Job-Specific Resume Analysis','ATS Compatibility Check','Technical Skills Analysis','Resume Improvement Suggestions'];
+const PANELS={'General Resume Review':'score ats skills match sections improve','Job-Specific Resume Analysis':'score match skills improve','ATS Compatibility Check':'score ats sections','Technical Skills Analysis':'skills match','Resume Improvement Suggestions':'score sections improve'};
+const SOFT=['communication','teamwork','leadership','problem solving','collaboration','adaptability','time management','critical thinking','creativity'];
+const REW=[[/^responsible for\s+/i,'Managed '],[/^worked on\s+/i,'Developed '],[/^helped( to)?\s+/i,'Contributed to '],[/^assisted( in| with)?\s+/i,'Supported '],[/^involved in\s+/i,'Contributed to '],[/^did\s+/i,'Completed ']];
+const fsz=b=>b<1048576?(b/1024).toFixed(1)+' KB':(b/1048576).toFixed(2)+' MB';
+function rewrite(b){let s=b;for(const[r,v]of REW)if(r.test(b)){s=b.replace(r,v);break}if(s===b)s='Built '+b.charAt(0).toLowerCase()+b.slice(1);return s.replace(/[.\s]+$/,'')+(/\d/.test(b)?'':' [add the real result or scale, if you have one]')}
+function fail(m){R.err=m;R.busy='';render()}
+function removePDF(){R={f:null,pct:0,busy:'',err:'',res:null};S.resume='';save();render()}
+async function pickPDF(f){
+ R.err='';R.res=null;if(!f)return;
+ if(!/\.pdf$/i.test(f.name)&&f.type!=='application/pdf')return fail('Only PDF files are supported.');
+ if(!f.size)return fail('This file is empty.');
+ if(f.size>5242880)return fail('File is too large. The maximum size is 5 MB.');
+ R.f={name:f.name,size:f.size};R.busy='Reading file…';R.pct=5;render();
+ try{
+  const buf=await f.arrayBuffer();
+  if(String.fromCharCode(...new Uint8Array(buf.slice(0,4)))!=='%PDF')throw new Error('This file is not a valid PDF.');
+  if(!window.pdfjsLib)throw new Error('The PDF reader could not be loaded. Check your connection and reload the page.');
+  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const pdf=await pdfjsLib.getDocument({data:buf}).promise;let out='';
+  for(let p=1;p<=pdf.numPages;p++){R.busy='Extracting text: page '+p+' of '+pdf.numPages;R.pct=10+Math.round(p/pdf.numPages*85);render();
+   const tc=await(await pdf.getPage(p)).getTextContent();let y=null;
+   for(const it of tc.items){const ny=it.transform[5];if(y!==null&&Math.abs(ny-y)>3)out+='\n';else if(y!==null&&out&&!/\s$/.test(out))out+=' ';out+=it.str;y=ny}
+   out+='\n'}
+  if(out.trim().split(/\s+/).length<30)throw new Error('No readable text found. This looks like a scanned or image-only PDF, which needs OCR (not available in this app). Export a text-based PDF from Word or Google Docs, or paste the text instead.');
+  S.resume=out.trim();save();R.busy='';R.pct=100;log('Uploaded PDF resume');
+ }catch(e){R.f=null;fail(e.name==='PasswordException'?'This PDF is password-protected. Remove the password and try again.':(e.message||'Could not read this PDF.'));return}
+ render();toast('PDF text extracted');
+}
+function startAnalysis(){
+ if(S.resume.trim().split(/\s+/).length<30)return toast('Upload a PDF (or paste at least 30 words) first.',1);
+ const o=S.ro,jd=S.jd.trim();if(o.type===TYPES[1]&&!jd)return toast('Job-specific analysis needs a job description.',1);
+ R.busy='Analyzing…';R.pct=100;render();
+ setTimeout(()=>{try{R.res=buildReport(S.resume,o,jd);S.ra={score:R.res.score};S.rh.push({t:Date.now(),s:R.res.score});log('Analyzed resume for '+o.role+' ('+R.res.score+'/100)')}catch(e){R.err='Analysis failed. Your input was kept; please try again.'}R.busy='';render()},300);
+}
+function buildReport(t,o,jd){
+ const a=analyze(t),want=ROLES[o.role],rk=want.filter(k=>has(t,k)),rm=want.filter(k=>!has(t,k)),jm=jd?match(t,jd):null;
+ const tech=DICT.filter(k=>has(t,k)),soft=SOFT.filter(k=>has(t,k)),kw=Math.round(rk.length/want.length*100),target=jm?Math.round((kw+jm.pct)/2):kw;
+ const ats=[['Text is machine-readable',true,''],['Contact details',a.email&&a.phone,'Include a plain-text email and phone number.'],['Standard section headings',a.f.Education&&a.f.Skills&&(a.f.Experience||a.f.Projects),'Use headings such as Education, Skills, Projects, Experience.'],['Sensible length',a.w>=150&&a.w<=900,'Aim for one page (roughly 300-700 words).'],['Simple layout',(t.match(/[|\t]/g)||[]).length<15,'Many tab or pipe characters suggest tables or columns that some ATS tools misread.'],['Role keyword coverage',kw>=50,'Only '+kw+'% of core '+o.role+' keywords were found.']];
+ const atsScore=Math.round(ats.filter(x=>x[1]).length/ats.length*100);
+ const score=o.type===TYPES[2]?atsScore:(jd||o.type===TYPES[1])?Math.round(a.score*.5+target*.5):a.score;
+ const secs=[['Contact information',a.email&&a.phone,'Email and phone found.','Add a professional email and phone number.'],['Professional summary',a.f.Summary,'Summary found.','Optional: add a 2-line summary naming your target role.'],['Education',a.f.Education,'Education found.','Add degree, college and year.'],['Technical skills',a.f.Skills||tech.length>3,'Skills found.','Add a clear Skills section.'],['Projects',a.f.Projects,'Projects found.','Add 2-3 real projects and the tools you used.'],['Internships and experience',a.f.Experience,'Experience found.','Add internships or work if you have any; otherwise lean on projects.'],['Certifications',/certif|coursera|udemy|nptel/i.test(t),'Certifications found.','List only certifications you have actually completed.']];
+ return{a,o,jd:!!jd,jm,score,atsScore,ats,secs,tech,soft,rk,rm,kw,target,rw:a.weakB.map(b=>[b,rewrite(b)])};
+}
+function report(r){const o=S.ro,c=o.len==='concise',n=c?3:8,P=PANELS[o.type].split(' '),s=k=>P.includes(k),tech=o.aud==='technical';
+ const seg=(k,a)=>a.map(v=>`<button class="btn ${o[k]===v?'':'alt'}" onclick="S.ro.${k}='${v}';save();render()">${v}</button>`).join(' ');
+ let h=`<div class="card noprint"><div class="row" style="margin:0">${seg('len',['concise','detailed'])} ${seg('aud',['recruiter','technical'])}<button class="btn alt" onclick="copyReport()">Copy report</button><button class="btn alt" onclick="removePDF()">Analyze another resume</button></div><p class="mut" style="margin:8px 0 0">To print or save as PDF, use this page's Export → PDF.</p></div>`;
+ h+=card('Report: '+esc(o.role),`<span class="mut">${o.type} · ${o.exp}${r.jd?' · with job description':' · no job description'}</span>`);
+ if(s('score'))h+=card(o.type===TYPES[2]?'ATS score':'Overall score',`<div class="row" style="margin:0"><div class="ring" style="--p:${r.score}"><b>${r.score}</b></div><p style="flex:1;min-width:200px">${tech?`Rule-based: contact details, sections, bullet verbs, metrics and length (${r.a.score}/100)${r.jd?', blended with '+r.target+'% keyword match':''}. ${r.tech.length} technical keywords detected.`:(r.score>=70?'The basics are in place. ':'There are visible gaps. ')+(r.a.wk.slice(0,2).join(' ')||'No major gaps found.')}</p></div>`);
+ if(s('ats'))h+=card('ATS compatibility ('+r.atsScore+'%)','<ul>'+r.ats.map(x=>`<li>${x[1]?'✓':'✗'} ${x[0]}${x[1]||c?'':' — '+esc(x[2])}</li>`).join('')+'</ul>');
+ if(s('skills'))h+=card('Skills analysis',`<b>Technical skills found</b><br>${tags(r.tech.slice(0,c?6:20),'g')}<br><b>Soft skills found</b><br>${tags(r.soft,'g')}<br><b>Missing for ${esc(o.role)}</b><br>${tags(r.rm,'r')}${c?'':`<p class="mut">Worth learning next: ${esc(r.rm.slice(0,4).join(', ')||'nothing critical')}. <a href="#" onclick="go('gap');return false">Open Skill Gap Analyzer</a></p>`}`);
+ if(s('match'))h+=card('Job role match: '+r.target+'%',`${bar(r.target)}<span class="mut">Keyword-based; not a prediction of being hired.</span><br><b>Relevant</b><br>${tags(r.rk,'g')}<br><b>Missing</b><br>${tags(r.rm.concat(r.jm?r.jm.miss:[]).filter((v,i,x)=>x.indexOf(v)===i),'r')}${c?'':'<p>Add a missing keyword only where you have real evidence, for example in a project or skills line.</p>'}`);
+ if(s('sections'))h+=card('Section-by-section review','<ul>'+r.secs.map(x=>`<li>${x[1]?'✓':'✗'} <b>${x[0]}</b>${c?'':' — '+esc(x[1]?x[2]:x[3])}</li>`).join('')+'</ul>');
+ if(s('improve'))h+=card('Improvement recommendations',lis(r.a.tips.concat(r.rm.slice(0,5).map(k=>'Keyword to show, only if true: '+k))).replace('<ul>','<ul>'))+card('Original vs suggested wording',r.rw.length?r.rw.slice(0,n).map(x=>`<div class="sbs"><div><span class="mut">Original</span><br>${esc(x[0])}</div><div class="n"><span class="mut">Suggested (edit to match what you really did)</span><br>${esc(x[1])}</div></div>`).join(''):'<div class="empty">No weak bullets detected.</div>');
+ return h}
+function copyReport(){const r=R.res;if(!r)return;const t=['PlacementPilot AI report','Role: '+r.o.role+' | '+r.o.type,'Score: '+r.score+'/100','ATS: '+r.atsScore+'%','Role match: '+r.target+'%','Missing keywords: '+(r.rm.join(', ')||'none'),'Suggestions:',...r.a.tips,...r.rw.map(x=>x[0]+' -> '+x[1])].join('\n');
+ try{navigator.clipboard.writeText(t).then(()=>toast('Report copied'),()=>toast('Copy was blocked. Use Export → PDF instead.',1))}catch(e){toast('Copy is not available here. Use Export → PDF.',1)}}
+function runResOld(){if(S.resume.trim().split(/\s+/).length<30)return toast('Please add at least 30 words of resume text.',1);S.ra=analyze(S.resume);S.rh.push({t:Date.now(),s:S.ra.score});log('Analyzed resume ('+S.ra.score+'/100)');render()}
+function runJob(){if(S.resume.trim().length<30)return toast('Analyze or paste your resume first.',1);if(S.jd.trim().length<30)return toast('Paste a job description first.',1);S.jm=match(S.resume,S.jd);log('Job match '+S.jm.pct+'%');render()}
+function tick(k,v){(S.done[S.role]=S.done[S.role]||{})[k]=v;log((v?'Completed skill: ':'Unchecked skill: ')+k);render()}
+function coachSub(){const q=QB.find(x=>x.t===C.t&&x.l===C.l);if(S.ans.trim().length<10)return toast('Write at least a short answer first.',1);C.fb=evalA(q,S.ans);S.ses.push({t:Date.now(),type:'Coach',n:C.t+' · '+C.l,score:C.fb.score});log('Coach answer: '+C.t+' ('+C.fb.score+')');render()}
+function startMock(){const role=$('#mr').value,l=$('#ml').value,tp=RT[role];S.role=role;
+ const pool=[...QB.filter(q=>tp.includes(q.t)&&q.l===l),...QB.filter(q=>tp.includes(q.t)&&q.l!==l)].slice(0,5);S.ans='';M={role,lvl:l,qs:pool,i:0,res:[],fb:null};render()}
+function mockSub(){const a=$('#ma').value;if(a.trim().length<10)return toast('Write at least a short answer first.',1);S.ans=a;const q=M.qs[M.i];M.fb=evalA(q,a);M.res.push({t:q.t,q:q.q,score:M.fb.score});render()}
+function mockNext(){M.i++;M.fb=null;S.ans='';if(M.i>=M.qs.length){M.done=true;const s=avg(M.res.map(r=>r.score));S.ses.push({t:Date.now(),type:'Mock',n:M.role,score:s});log('Finished mock interview ('+s+')')}render()}
+function saveProf(){const v=id=>$(id).value.trim(),e=v('#pe'),y=v('#py');
+ if(!v('#pn'))return toast('Name is required.',1);if(e&&!/^\S+@\S+\.\S+$/.test(e))return toast('Enter a valid email.',1);if(y&&!(/^\d{4}$/.test(y)&&y>=2000&&y<=2100))return toast('Enter a 4-digit graduation year.',1);
+ S.p={name:v('#pn'),email:e,edu:v('#pd'),college:v('#pc'),year:y,role:$('#pr').value,skills:v('#ps'),interests:v('#pi')};S.role=S.p.role;log('Updated profile');toast('Profile saved');render()}
+function theme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('ppt',t)}catch(e){}}
+function wipe(){try{localStorage.removeItem('pp')}catch(e){}S=def();M=null;delAsk=false;toast('All data deleted');go('dash')}
+function render(){$('#nav').innerHTML=NAV.map(n=>`<button class="${n[0]===V?'on':''}" onclick="go('${n[0]}')" ${n[0]===V?'aria-current="page"':''}><span aria-hidden="true">${n[2]}</span>${n[1]}</button>`).join('');
+ try{$('#main').innerHTML=views[V]()}catch(e){$('#main').innerHTML='<div class="card">Something went wrong rendering this page. <button class="btn" onclick="go(\'dash\')">Back to dashboard</button></div>'}}
+try{const t=localStorage.getItem('ppt');if(t)document.documentElement.dataset.theme=t}catch(e){}
+render();
+</script></body></html>
